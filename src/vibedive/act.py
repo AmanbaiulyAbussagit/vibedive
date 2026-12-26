@@ -25,7 +25,6 @@ from .safety import question, risk_of
 PLAYERS = re.compile(r"spotify|яндекс.?музык|yandex.?music|(?:vk|вк) музык|vk music|apple music|youtube music|deezer|soundcloud", re.I)
 BROWSERS = BROWSER_IDS
 TERMINALS = {"kitty", "alacritty", "foot"}
-SHIFT_COPY = TERMINALS - {"kitty"}      # in kitty.conf Ctrl+C/V copy and paste, and Ctrl+Shift+C interrupts the program
 MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
 DAYS = "понедельник вторник среда четверг пятница суббота воскресенье".split()
 EN_MONTHS = "January February March April May June July August September October November December".split()      # not strftime: it speaks the language of the system
@@ -39,6 +38,36 @@ def plural(n: int, one: str, few: str, many: str, en: str = "") -> str:
         return f"{n} {en}{'s' * (n != 1)}"
     w = one if n % 10 == 1 and n % 100 != 11 else few if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else many
     return f"{n} {w}"
+
+
+def kitty_maps(path: str = "", depth: int = 0) -> dict[str, str]:
+    """The person's own shortcuts in kitty: keys → action, the last one wins, included files count too."""
+    if not path:
+        folder = os.environ.get("KITTY_CONFIG_DIRECTORY") or os.path.join(os.environ.get("XDG_CONFIG_HOME") or f"{HOME}/.config", "kitty")
+        path = os.path.join(folder, "kitty.conf")
+    maps: dict[str, str] = {}
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return maps
+    for x in lines:
+        word, _, rest = x.strip().partition(" ")
+        rest = rest.strip()
+        if word == "map" and not rest.startswith("--"):          # with options the shortcut works only in some windows
+            keys, _, action = rest.partition(" ")
+            maps[keys.lower().replace("control+", "ctrl+")] = action.strip()
+        elif word == "include" and rest and depth < 5:
+            maps |= kitty_maps(os.path.join(os.path.dirname(path), os.path.expandvars(os.path.expanduser(rest))), depth + 1)
+    return maps
+
+
+def clipboard_keys(app: str, key: str) -> list[str]:
+    """What copies (c) or pastes (v) in this app. In a terminal plain Ctrl+C interrupts the program, unless kitty is set up to copy with it."""
+    own = {"c": "copy_to_clipboard", "v": "paste_from_clipboard"}[key]
+    if app not in TERMINALS or app == "kitty" and kitty_maps().get(f"ctrl+{key}", "").startswith(own):
+        return ["ctrl", key]
+    return ["ctrl", "shift", key]
 
 
 @dataclass
@@ -334,11 +363,11 @@ class Actor:
         if a.get("all") and app not in TERMINALS:
             await self.h(self.desk.hands.key, ["ctrl", "a"])
             await asyncio.sleep(0.03)
-        await self.h(self.desk.hands.key, ["ctrl", "shift", "c"] if app in SHIFT_COPY else ["ctrl", "c"])
+        await self.h(self.desk.hands.key, clipboard_keys(app, "c"))
         return Done()
 
     async def do_paste(self, a: dict) -> Done:
-        await self.h(self.desk.hands.key, ["ctrl", "shift", "v"] if await self.app() in SHIFT_COPY else ["ctrl", "v"])
+        await self.h(self.desk.hands.key, clipboard_keys(await self.app(), "v"))
         return Done()
 
     async def do_clear(self, a: dict) -> Done:
