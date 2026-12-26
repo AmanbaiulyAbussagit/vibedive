@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Test mail</title>
+<style>body{font:15px sans-serif;margin:0;display:flex;height:100vh}nav{width:220px;padding:16px;background:#f2f2f4}nav a,nav button{display:block;margin:8px 0}main{flex:1;padding:16px;overflow:auto}li{padding:8px;border-bottom:1px solid #ddd}form{display:none;margin-top:12px}input,textarea{display:block;width:420px;margin:6px 0;padding:6px}</style>
+<nav><button onclick="f.style.display='block';log('compose')">Compose</button><a href="#in">Inbox</a><a href="#sent">Sent</a><a href="#draft">Drafts</a><a href="#spam">Spam</a><a href="#bin">Trash</a></nav>
+<main><input id="q" aria-label="Search mail" placeholder="Search mail" oninput="log('search='+this.value)"><button aria-label="Settings" onclick="log('settings')">⚙</button>
+<form id="f" onsubmit="log('SENT to='+to.value+' subj='+s.value+' body='+b.value);this.style.display='none';return false"><input id="to" aria-label="To" placeholder="To"><input id="s" aria-label="Subject" placeholder="Subject"><textarea id="b" aria-label="Message body" placeholder="Message body"></textarea><button>Send</button><button type="button" onclick="log('discard');f.style.display='none'">Discard draft</button></form>
+<ul id="l"></ul></main><script>
+const S=[["Kaspi Bank","Your November statement"],["Dima","About the meeting on Thursday"],["GitHub","[bot] Tests failed on main"],["University","Exam schedule"],["Amazon","Your order was delivered"],["Mom","Borscht recipe"],["CenterCredit Bank","New deposit terms"],["Aigerim","Birthday photos"]];
+let L=[];function log(x){L.push(x);document.title='Test mail | '+x}
+l.innerHTML=S.map(([a,t],i)=>`<li><a href="#m${i}" onclick="log('open ${a}')">${a} — ${t}</a></li>`).join('')
+</script></html>

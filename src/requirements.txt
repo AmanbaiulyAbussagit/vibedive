@@ -1,0 +1,7 @@
+claude-agent-sdk==0.2.201
+sherpa-onnx==1.13.8
+httpx[http2]==0.29.0
+dbus-fast==5.2.0
+pillow
+numpy
+pytest

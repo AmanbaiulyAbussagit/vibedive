@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>keys</title><textarea id="t" aria-label="Поле" rows="8" cols="60" autofocus></textarea><script>
+let log=[];t.onkeydown=e=>{log.push((e.ctrlKey?'C-':'')+(e.shiftKey?'S-':'')+(e.altKey?'A-':'')+e.key+'/'+e.code)};t.oninput=()=>{document.title='keys|'+t.value};window.onkeyup=()=>{document.title='keys|'+t.value+'|'+log.slice(-6).join(' ')}
+</script>

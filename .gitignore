@@ -1,0 +1,8 @@
+__pycache__/
+.env
+CLAUDE.local.md
+
+.venv/
+models/
+.ruff_cache/
+.pytest_cache/

@@ -1,0 +1,9 @@
+Planet,Radius km,Distance AU,Year days,Moons
+Mercury,2440,0.39,88,0
+Venus,6052,0.72,225,0
+Earth,6371,1.00,365,1
+Mars,3390,1.52,687,2
+Jupiter,69911,5.20,4333,95
+Saturn,58232,9.58,10759,146
+Uranus,25362,19.2,30687,28
+Neptune,24622,30.1,60190,16

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Chat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-columns:380px 1fr;font:18px Inter,sans-serif;color:#f5f5f7;background:#1c1c1e;overflow:hidden}
+nav{display:flex;flex-direction:column;gap:4px;padding:18px 14px;background:#161618;border-right:1px solid #2c2c2e}
+input{width:100%;margin-bottom:12px;padding:13px 18px;border:1px solid #2c2c2e;border-radius:14px;background:#242426;color:#f5f5f7;font:18px Inter,sans-serif;outline:0}input:focus{border-color:#8e8e93}
+nav button{display:grid;grid-template-columns:50px 1fr auto;gap:0 14px;align-items:center;width:100%;padding:11px 12px;border:0;border-radius:14px;background:none;color:inherit;font:18px Inter,sans-serif;text-align:left}nav button.on{background:#2c2c2e}
+i{display:grid;place-items:center;width:50px;height:50px;border-radius:25px;background:#3a3a3c;color:#f5f5f7;font:600 18px Inter,sans-serif}nav small,nav time{font-size:15px;color:#8e8e93}nav small{display:block;margin-top:3px}nav time{align-self:start;margin-top:4px}
+main{display:flex;flex-direction:column;gap:14px;padding:0 40px}header{display:flex;align-items:center;gap:16px;margin:0 -40px 12px;padding:16px 40px;border-bottom:1px solid #2c2c2e;font-weight:600;font-size:21px}
+p{margin:0;padding:15px 20px;border-radius:18px;background:#2c2c2e;width:fit-content;max-width:560px}p.me{align-self:end;background:#f5f5f7;color:#1c1c1e}
+a{display:flex;align-items:center;gap:16px;width:420px;padding:16px 20px;border-radius:18px;background:#2c2c2e;color:inherit;text-decoration:none}a i{background:#f5f5f7;color:#1c1c1e;font-size:22px}a small{display:block;color:#8e8e93;font-size:15px;margin-top:3px}
+</style>
+<nav><input id="q" aria-label="Search" placeholder="Search"><div id="l"></div></nav><main id="m"></main>
+<script>
+const C=[['Music club','See you on Friday','10:02'],['Astronomy class','Alikhan: The test is next week!','09:41'],['Library','Your books are ready','09:15'],['Photo lab','Your prints are ready','Yesterday'],['Travel','Your tickets for Saturday','Yesterday'],
+['Alikhan S.','Both files are here','Monday'],['Alikhan B.','Game on Sunday?','Monday'],['Alikhan T.','Thanks, see you!','Dec 28']];      // the Alikhans are only visible in the search
+const T={'Music club':['We moved the rehearsal.','See you on Friday'],'Astronomy class':['Alikhan: The test is next week!']},file=(n,s)=>`<a href="${n}" download aria-label="Download ${n}" onclick="d(this)"><i>↓</i><span>${n}<small>${s}</small></span></a>`;
+const key=s=>s.toLowerCase().replace(/[^a-z]/g,''),ab=n=>n.split(' ').map(w=>w[0]).join('').toUpperCase();
+let now='Music club',n=0;
+function list(){const s=key(q.value);
+l.innerHTML=(s?C.filter(c=>key(c[0]).includes(s)):C.slice(0,5)).map(c=>`<button class="${c[0]==now?'on':''}" aria-label="${c[0]} ${c[1]}" onclick="show('${c[0]}')"><i>${ab(c[0])}</i><span>${c[0]}<small>${c[1]}</small></span><time>${c[2]}</time></button>`).join('')||'<small>No results</small>'}
+function show(c){now=c;list();document.title='Chat | '+c;m.innerHTML=`<header><i>${ab(c)}</i>${c}</header>`+(c=='Alikhan S.'?'<p class="me">Can you send me the lesson files?</p><p>Sure! Both files are here. The test is next week.</p>'+file('planets.csv','Table, 1 KB')+file('quiz.txt','Questions, 1 KB'):(T[c]||[C.find(x=>x[0]==c)[1]]).map(t=>`<p>${t}</p>`).join(''))}
+function d(a){a.querySelector('i').textContent='✓';document.title='Chat | saved '+(++n)}
+q.oninput=()=>{list();document.title='Chat | search '+q.value};show(now);document.title='Chat';
+</script></html>

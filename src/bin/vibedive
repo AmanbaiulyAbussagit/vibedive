@@ -1,0 +1,78 @@
+#!/bin/sh
+# VibeDive — голосовой помощник. Без аргументов: включить или выключить.
+#   vibedive press | release       удержание клавиши: говорить, пока нажата
+#   vibedive start | sleep         включить / усыпить микрофон
+#   vibedive claude                сразу разговор с Клодом
+#   vibedive mark                  разметка: обвести место и сказать, что сделать (правый Ctrl)
+#   vibedive listen                слушать, не выполняя; ещё раз — выполнить всё сказанное (правый Alt)
+#   vibedive stop                  остановить то, что он делает
+#   vibedive text "открой браузер" то же, что сказать вслух
+#   vibedive quit | status | log   выключить совсем / состояние / журнал
+#   vibedive restart               перезапустить: после правки настроек
+#   vibedive commands              чему я научилась
+#   vibedive language en           говорить по-английски (ru — по-русски)
+#   vibedive check                 всё ли на месте
+#   vibedive install | uninstall   установить / убрать клавишу и настройки
+#
+# VibeDive is a voice assistant. Without arguments: turn it on or off.
+#   vibedive press | release       hold a key to talk: pressed, released
+#   vibedive start | sleep         turn the microphone on / off
+#   vibedive claude                start talking to Claude right away
+#   vibedive mark                  draw: circle a place and say what to do with it (right Ctrl)
+#   vibedive listen                listen without acting; again to run everything you said (right Alt)
+#   vibedive stop                  stop what it is doing
+#   vibedive text "open browser"   the same as saying it aloud
+#   vibedive quit | status | log   shut down / current state / log
+#   vibedive restart               restart: after changing the settings
+#   vibedive commands              what VibeDive has learned
+#   vibedive language ru           speak Russian (en for English)
+#   vibedive check                 is everything in place
+#   vibedive install | uninstall   set up / remove the key and the settings
+name="${VIBEDIVE_NAME:-vibedive}"
+run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$name"
+cmd="${1:-toggle}"
+pid=''; [ -r "$run/pid" ] && read -r pid < "$run/pid"
+alive() {   # after a crash the process number may have gone to another program, so we check the name as well
+    [ -n "$pid" ] && [ -p "$run/ctl" ] && { read -r comm < "/proc/$pid/comm"; } 2>/dev/null || return 1
+    case "$comm" in vibedive|python*|setsid|sh|dash|bash) ;; *) return 1 ;; esac
+}
+lang() {    # like find_language in vibedive/config.py: VIBEDIVE_LANG, the language setting, the language of the system
+    l="$VIBEDIVE_LANG"
+    [ -n "$l" ] || l="$(sed -n '/^[[:space:]]*\[/q; s/^[[:space:]]*language[[:space:]]*=[[:space:]]*["'"'"']\([A-Za-z_.-]*\).*/\1/p' "${VIBEDIVE_CONFIG:-$HOME/.config/vibedive/config.toml}" 2> /dev/null)"
+    case "${l:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in ru*|RU*|Ru*) echo ru ;; *) echo en ;; esac
+}
+t() { if [ "$(lang)" = ru ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+
+case "$cmd" in
+status) if alive; then t "работает, номер процесса $pid" "running, process $pid"; else t "не запущен" "not running"; fi; exit ;;
+log) tail -n "${2:-40}" "${XDG_STATE_HOME:-$HOME/.local/state}/$name/vibedive.log"; [ -s "$run/out.log" ] && t "--- вывод программы" "--- program output" && tail -n 20 "$run/out.log"; exit 0 ;;
+install|uninstall|check|language) exec python3 -I "$(dirname "$(readlink -f "$0")")/../install/setup.py" "$@" ;;
+commands) cd "$(dirname "$(readlink -f "$0")")/.." && exec .venv/bin/python -m vibedive.learn ;;
+-h|--help|help)
+    if [ "$(lang)" = ru ]; then sed -n '2,/^#$/{/^#$/!s/^# \{0,1\}//p;}' "$0"; else sed -n '/^# VibeDive is/,/^name=/s/^# \{0,1\}//p' "$0"; fi; exit ;;
+press|release|start|sleep|claude|mark|listen|stop|esc|toggle|text|quit|restart) ;;
+*) t "Не знаю команды «$cmd». Подсказка: vibedive help" "I don’t know the command “$cmd”. Try: vibedive help" >&2; exit 2 ;;
+esac
+[ $# -eq 0 ] && set -- toggle
+
+if alive; then
+    if [ -e "$run/ready" ]; then printf '%s\n' "$*" > "$run/ctl"
+    else timeout 6 sh -c 'printf "%s\n" "$1" > "$2"' _ "$*" "$run/ctl"      # it is still starting: wait
+    fi
+    exit
+fi
+case "$cmd" in release|esc|mark|listen|stop|sleep|quit|restart) exit 0 ;; esac
+mkdir -p "$run" && chmod 700 "$run"
+rm -f "$run/ctl" "$run/ready" "$run/pid"
+mkfifo -m 600 "$run/ctl" || exit 0
+cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
+early() { :; }
+case "$cmd" in press|start|toggle|claude)      # record the sound at once: the program takes a third of a second to start, and the person is already talking
+    [ -z "$VIBEDIVE_MIC_CMD" ] && export VIBEDIVE_EARLY=1 && early() {
+        exec sh -c 'echo $$ > "$1/mic"; exec pw-record --raw --rate 16000 --channels 1 --format s16 --latency 20ms -P "{ node.name = \"vibedive\" }" -' _ "$run" 2> /dev/null; } ;;
+esac
+(   # watches over the program: if it crashes, says so
+    early | MALLOC_ARENA_MAX=2 PATH="$HOME/.local/bin:$PATH" setsid .venv/bin/python -m vibedive "$@" > "$run/out.log" 2>&1 &
+    p=$!; echo $p > "$run/pid"
+    wait $p || notify-send -a VibeDive "$(t "VibeDive закрылся из-за ошибки" "VibeDive closed because of an error")" "$(t "Alt+Пробел запустит его снова. Подробности: vibedive log" "Alt+Space starts it again. Details: vibedive log")"
+) > /dev/null 2>&1 < /dev/null &

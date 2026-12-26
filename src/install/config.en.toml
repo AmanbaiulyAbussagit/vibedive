@@ -1,0 +1,34 @@
+# VibeDive settings. Lines with # have no effect: remove the # and change the value.
+# New values are picked up after: vibedive restart
+
+language = "en"            # "en" or "ru"; easier to switch with: vibedive language ru
+
+# log_phrases = true       # false — hide phrases in the log and disable the diary (including previous entries)
+
+# projects = ""            # the folder with your projects; empty — ~/Projects, ~/dev, ~/code…
+# browser = ""             # browser command; empty — the default browser
+
+[listen]
+# sleep_after = 120        # turn the microphone off after this many seconds of silence
+# echo_cancel = true       # do not hear its own voice from the speakers
+
+[voice]
+# enabled = true           # false — answer with text only
+# speed = 1.15             # how fast it speaks
+
+[gemini]                   # a fast free model from Google
+# enabled = true           # false — Claude decides everything except simple commands (slower)
+# screen = "buttons"       # buttons/all also share learned command names and descriptions; "buttons" — short button names, "all" — links and lists as well, "off" — only the phrase
+
+[claude]                   # talking to Claude: “Claude, …”
+# model = ""               # empty — as in Claude Code; can be "opus", "sonnet", "haiku"
+# effort = ""              # empty — as in Claude Code; can be "low", "medium", "high"
+# api_key = false          # true — pay with ANTHROPIC_API_KEY from the environment instead of your Claude Code login
+# read = 350               # how many characters of an answer to read aloud when you talk to a session from a terminal
+
+[learn]
+# habits = true            # false — do not pick up repeated requests by itself
+
+[names]                    # your own names for “open …”
+# "homework" = "https://example.com"
+# "notes" = "org.gnome.TextEditor"

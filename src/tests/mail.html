@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тестовая почта</title>
+<style>body{font:15px sans-serif;margin:0;display:flex;height:100vh}nav{width:220px;padding:16px;background:#f2f2f4}nav a,nav button{display:block;margin:8px 0}main{flex:1;padding:16px;overflow:auto}li{padding:8px;border-bottom:1px solid #ddd}form{display:none;margin-top:12px}input,textarea{display:block;width:420px;margin:6px 0;padding:6px}</style>
+<nav><button onclick="f.style.display='block';log('compose')">Написать</button><a href="#in">Входящие</a><a href="#sent">Отправленные</a><a href="#draft">Черновики</a><a href="#spam">Спам</a><a href="#bin">Корзина</a></nav>
+<main><input id="q" aria-label="Поиск в почте" placeholder="Поиск в почте" oninput="log('search='+this.value)"><button aria-label="Настройки" onclick="log('settings')">⚙</button>
+<form id="f" onsubmit="log('SENT to='+to.value+' subj='+s.value+' body='+b.value);this.style.display='none';return false"><input id="to" aria-label="Кому" placeholder="Кому"><input id="s" aria-label="Тема" placeholder="Тема"><textarea id="b" aria-label="Текст письма" placeholder="Текст письма"></textarea><button>Отправить</button><button type="button" onclick="log('discard');f.style.display='none'">Удалить черновик</button></form>
+<ul id="l"></ul></main><script>
+const S=[["Каспи Банк","Выписка по счёту за ноябрь"],["Дима","Насчёт встречи в четверг"],["GitHub","[bot] Tests failed on main"],["Университет","Расписание экзаменов"],["Озон","Ваш заказ доставлен"],["Мама","Рецепт борща"],["Банк ЦентрКредит","Новые условия вклада"],["Айгерим","Фото с дня рождения"]];
+let L=[];function log(x){L.push(x);document.title='Тестовая почта | '+x}
+l.innerHTML=S.map(([a,t],i)=>`<li><a href="#m${i}" onclick="log('open ${a}')">${a} — ${t}</a></li>`).join('')
+</script></html>

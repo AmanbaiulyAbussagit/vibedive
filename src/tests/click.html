@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Clicks 0</title>
+<body style="margin:0;height:4000px;background:#ddd;font:20px sans-serif">
+<script>
+let n = 0;
+document.onclick = () => document.title = "Clicks " + ++n;
+document.onscroll = () => document.title = "Scrolled " + Math.round(scrollY);
+</script>
